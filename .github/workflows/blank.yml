@@ -31,4 +31,7 @@ jobs:
           gh release create $TAG \
             target/Disk.jar DiskPack.zip \
             --title $TAG --notes Disk
-      - use
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Disk
+          path: target/Disk.jar

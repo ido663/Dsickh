@@ -1,0 +1,26 @@
+name: Build Disk
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Unpack, build and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          unzip -o disk.zip
+          (cd pack && zip -qr ../DiskPack.zip .)
+          SHA=$(sha1sum DiskPack.zip | cut -d' ' -f1)
+          TAG=build-${{ github.run_number }}
+          URL=https://github.com/${{ github.repository }}/releases/download/$TAG/DiskPack.zip
+          mvn -B -q package -Dpack.url=$URL -Dpack.sha1=$SHA
+          gh release create $TAG target/Disk.jar DiskPack.zip --title "Disk $TAG" --notes "Put Disk.jar in your plugins folder."
